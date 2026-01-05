@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIC-TAC-TOE (🍓 vs 🌞) + QUIZZ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Comic Neue', cursive;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background-image: url('https://i.pinimg.com/736x/53/9d/8e/539d8e19c891599409285e7cd4b21028.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      gap: 30px;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 30px;
+      max-width: 1200px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .game-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 25px;
+      background-color: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(3px);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .quiz-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 25px;
+      min-width: 320px; /* Немного увеличена минимальная ширина */
+      background-color: rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(3px);
+      border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+
+    h1 {
+      color: #FF6B8B;
+      text-shadow: 3px 3px 0px rgba(255, 107, 139, 0.2);
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 36px;
+      font-family: 'Fredoka One', cursive;
+      letter-spacing: 1px;
+    }
+
+    #status {
+      margin: 15px 0;
+      font-size: 28px;
+      font-weight: bold;
+      color: #FF4081;
+      text-align: center;
+      background-color: rgba(255, 255, 255, 0.85);
+      padding: 12px 24px;
+      border-radius: 50px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      font-family: 'Fredoka One', cursive;
+      border: 2px dashed #FF4081;
+    }
+
+    #quiz-container {
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    #question {
+      font-size: 26px; /* Увеличен размер шрифта вопроса */
+      font-weight: bold;
+      margin-bottom: 25px;
+      color: #5C6BC0;
+      text-align: center;
+      line-height: 1.4;
+      padding: 20px; /* Увеличен padding */
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      border: 3px solid #42A5F5;
+      box-shadow: 0 5px 15px rgba(66, 165, 245, 0.2);
+      font-family: 'Fredoka One', cursive;
+    }
+
+    .answer-btn {
+      display: block;
+      width: 100%;
+      padding: 20px; /* Увеличен padding для высоты кнопок */
+      margin: 12px 0; /* Увеличен отступ между кнопками */
+      color: white;
+      border: none;
+      border-radius: 15px; /* Более круглые углы */
+      cursor: pointer;
+      font-size: 24px; /* УВЕЛИЧЕН РАЗМЕР ШРИФТА С 18px ДО 24px */
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+      font-family: 'Comic Neue', cursive;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      min-height: 70px; /* Минимальная высота кнопок */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Разные цвета для каждой кнопки */
+    .answer-btn:nth-child(1) {
+      background: linear-gradient(145deg, #66BB6A, #43A047);
+    }
+    
+    .answer-btn:nth-child(2) {
+      background: linear-gradient(145deg, #42A5F5, #1E88E5);
+    }
+    
+    .answer-btn:nth-child(3) {
+      background: linear-gradient(145deg, #FFB74D, #FB8C00);
+    }
+    
+    .answer-btn:nth-child(4) {
+      background: linear-gradient(145deg, #AB47BC, #8E24AA);
+    }
+
+    /* Эффекты при наведении для каждой кнопки */
+    .answer-btn:nth-child(1):hover {
+      background: linear-gradient(145deg, #57A85A, #388E3C);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 15px rgba(102, 187, 106, 0.4);
+    }
+    
+    .answer-btn:nth-child(2):hover {
+      background: linear-gradient(145deg, #3A94D5, #1976D2);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 15px rgba(66, 165, 245, 0.4);
+    }
+    
+    .answer-btn:nth-child(3):hover {
+      background: linear-gradient(145deg, #E6A545, #F57C00);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 15px rgba(255, 183, 77, 0.4);
+    }
+    
+    .answer-btn:nth-child(4):hover {
+      background: linear-gradient(145deg, #9B40AD, #7B1FA2);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 15px rgba(171, 71, 188, 0.4);
+    }
+
+    .answer-btn:active {
+      transform: translateY(0) scale(1);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 10px;
+      margin: 25px 0;
+      background-color: rgba(255, 255, 255, 0.85);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      border: 3px solid #FF6B8B;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background-color: rgba(255, 255, 255, 0.95);
+      border: 3px solid #FF6B8B;
+      border-radius: 15px;
+      font-size: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .cell:hover {
+      background-color: rgba(255, 235, 238, 0.95);
+      transform: scale(1.05) rotate(3deg);
+      box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+    }
+
+    button#restart-btn {
+      margin-top: 25px;
+      padding: 16px 32px;
+      font-size: 20px;
+      background: linear-gradient(145deg, #FF6B8B, #FF4081);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 6px 15px rgba(255, 107, 139, 0.3);
+      transition: all 0.3s ease;
+      width: 220px;
+      font-family: 'Fredoka One', cursive;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button#restart-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+
+    button#restart-btn:hover::before {
+      left: 100%;
+    }
+
+    button#restart-btn:hover {
+      background: linear-gradient(145deg, #FF577B, #F50057);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(255, 107, 139, 0.4);
+    }
+
+    button#restart-btn:active {
+      transform: translateY(0) scale(1);
+      box-shadow: 0 4px 10px rgba(255, 107, 139, 0.3);
+    }
+
+    #quiz-result {
+      margin-top: 20px;
+      font-weight: bold;
+      min-height: 50px; /* Увеличен минимальная высота */
+      font-size: 24px; /* Увеличен размер шрифта */
+      text-align: center;
+      padding: 15px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka One', cursive;
+    }
+
+    .correct {
+      color: #43A047;
+      background: linear-gradient(145deg, rgba(232, 245, 233, 0.9), rgba(200, 230, 201, 0.9));
+      border: 3px solid #66BB6A;
+      box-shadow: 0 5px 15px rgba(102, 187, 106, 0.3);
+    }
+
+    .incorrect {
+      color: #F44336;
+      background: linear-gradient(145deg, rgba(255, 235, 238, 0.9), rgba(255, 205, 210, 0.9));
+      border: 3px solid #EF5350;
+      box-shadow: 0 5px 15px rgba(244, 67, 54, 0.2);
+    }
+
+    .answers-container {
+      background-color: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+      }
+      
+      .container {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 600px;
+        gap: 20px;
+      }
+      
+      .quiz-section, .game-section {
+        width: 100%;
+        max-width: 100%;
+      }
+      
+      .answer-btn {
+        font-size: 22px; /* Немного меньше на мобильных, но все еще крупный */
+        padding: 18px;
+        min-height: 65px;
+      }
+      
+      #question {
+        font-size: 24px;
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .board {
+        grid-template-columns: repeat(3, 85px);
+      }
+      
+      .cell {
+        width: 85px;
+        height: 85px;
+        font-size: 42px;
+      }
+      
+      .quiz-section, .game-section {
+        padding: 20px;
+      }
+      
+      .answer-btn {
+        font-size: 20px; /* Сохраняем крупный шрифт даже на мобильных */
+        padding: 16px;
+        min-height: 60px;
+        margin: 10px 0;
+      }
+      
+      #question {
+        font-size: 22px;
+        padding: 16px;
+      }
+      
+      h1 {
+        font-size: 30px;
+      }
+      
+      #status {
+        font-size: 24px;
+      }
+      
+      #quiz-result {
+        font-size: 22px;
+        min-height: 45px;
+      }
+    }
+
+    .section-title {
+      color: #5C6BC0;
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 32px; /* Увеличен размер заголовков */
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding-bottom: 10px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+      font-family: 'Fredoka One', cursive;
+      text-shadow: 2px 2px 0px rgba(92, 107, 192, 0.2);
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #FF6B8B, #42A5F5, #66BB6A);
+      border-radius: 2px;
+    }
+
+    .emoji-title {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-size: 32px;
+      color: #FF4081;
+      font-family: 'Fredoka One', cursive;
+      text-shadow: 3px 3px 0px rgba(255, 64, 129, 0.2);
+      margin: 10px 0;
+    }
+
+    .bubble {
+      position: relative;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 15px;
+      margin: 10px 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border: 2px solid #FFB74D;
+    }
+
+    .bubble:after {
+      content: '';
+      position: absolute;
+      display: block;
+      width: 0;
+      z-index: 1;
+      border-style: solid;
+      border-width: 0 15px 15px 0;
+      border-color: transparent #FFB74D transparent transparent;
+      top: -15px;
+      left: 50%;
+      margin-left: -7.5px;
+    }
+    
+    /* Эффект для текста в кнопках */
+    .answer-btn span {
+      display: block;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="quiz-section">
+      <div class="section-title">QUIZZ</div>
+      <div id="quiz-container">
+        <div id="question">Answer the question to make a move!</div>
+        <div class="answers-container" id="answers"></div>
+        <div id="quiz-result"></div>
+      </div>
+    </div>
+    
+    <div class="game-section">
+      <div class="section-title">TIC-TAC-TOE</div>
+      <div class="emoji-title">🍓 vs 🌞</div>
+      <div id="status">Turn: 🍓</div>
+      
+      <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+      </div>
+      <button id="restart-btn" onclick="restart()">START OVER</button>
+    </div>
+  </div>
+
+  <script>
+    let currentPlayer = 'X'; // 'X' = 🍓, 'O' = 🌞
+    let gameBoard = ['', '', '', '', '', '', '', '', ''];
+    let gameActive = true;
+    let currentQuestionIndex = -1;
+    
+    const winningConditions = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+
+    const statusDisplay = document.getElementById('status');
+    const cells = document.querySelectorAll('.cell');
+    const questionDisplay = document.getElementById('question');
+    const answersDisplay = document.getElementById('answers');
+    const quizResultDisplay = document.getElementById('quiz-result');
+
+    const EMOJIS = {
+      X: '🍓',
+      O: '🌞'
+    };
+
+    // Вопросы для викторины
+    const quizQuestions = [
+      { question: "This is my...", options: ["nose", "feet", "hair"], correct: 0 },
+      { question: "These are my...", options: ["head", "eyes", "body"], correct: 1 },
+      { question: "This is my...", options: ["hand", "feet", "ears"], correct: 0 },
+      { question: "These are my...", options: ["fingers", "nose", "mouth"], correct: 0 },
+      { question: "This is my...", options: ["mouth", "feet", "eyes"], correct: 0 },
+      { question: "These are my...", options: ["teeth", "neck", "body"], correct: 0 },
+      { question: "This is my...", options: ["ear", "arms", "legs"], correct: 0 },
+      { question: "These are my...", options: ["hands", "head", "nose"], correct: 0 },
+      { question: "This is my...", options: ["head", "fingers", "feet"], correct: 0 },
+      { question: "These are my...", options: ["legs", "body", "hair"], correct: 0 },
+      { question: "This is my...", options: ["neck", "arms", "feet"], correct: 0 },
+      { question: "These are my...", options: ["feet", "eye", "mouth"], correct: 0 },
+      { question: "This is my...", options: ["body", "fingers", "ears"], correct: 0 },
+      { question: "These are my...", options: ["arms", "head", "neck"], correct: 0 },
+      { question: "This is my...", options: ["hair", "arms", "feet"], correct: 0 },
+      { question: "These are my...", options: ["eyes", "nose", "mouth"], correct: 0 },
+      { question: "This is my...", options: ["foot", "feet", "fingers"], correct: 0 },
+      { question: "These are my...", options: ["fingers", "hand", "head"], correct: 0 },
+      { question: "This is my...", options: ["eye", "eyes", "ears"], correct: 0 },
+      { question: "These are my...", options: ["ears", "nose", "mouth"], correct: 0 }
+    ];
+
+    // Показать случайный вопрос
+    function showRandomQuestion() {
+      if (!gameActive) return;
+      
+      // Выбираем случайный вопрос, который еще не показывали в этой игре
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * quizQuestions.length);
+      } while (newIndex === currentQuestionIndex);
+      
+      currentQuestionIndex = newIndex;
+      const question = quizQuestions[currentQuestionIndex];
+      
+      questionDisplay.textContent = question.question;
+      answersDisplay.innerHTML = '';
+      quizResultDisplay.textContent = '';
+      quizResultDisplay.className = '';
+      
+      question.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer-btn';
+        // Добавляем span для лучшего контроля над текстом
+        const span = document.createElement('span');
+        span.textContent = option;
+        button.appendChild(span);
+        button.onclick = () => checkAnswer(index);
+        answersDisplay.appendChild(button);
+      });
+    }
+
+    // Проверить ответ
+    function checkAnswer(selectedIndex) {
+      if (!gameActive) return;
+      
+      const question = quizQuestions[currentQuestionIndex];
+      const isCorrect = selectedIndex === question.correct;
+      
+      if (isCorrect) {
+        quizResultDisplay.textContent = "You are right! 🎉";
+        quizResultDisplay.className = 'correct';
+        // Разблокировать поле для хода
+        cells.forEach(cell => {
+          cell.style.pointerEvents = 'auto';
+          cell.style.opacity = '1';
+        });
+      } else {
+        quizResultDisplay.textContent = "Let's try again! 👨‍🏫";
+        quizResultDisplay.className = 'incorrect';
+        // Заблокировать поле до правильного ответа
+        cells.forEach(cell => {
+          cell.style.pointerEvents = 'none';
+          cell.style.opacity = '0.7';
+        });
+      }
+    }
+
+    // Обработчик клика по ячейке
+    function handleCellClick(e) {
+      if (!gameActive) return;
+      
+      const cell = e.target;
+      const index = parseInt(cell.getAttribute('data-index'));
+
+      if (gameBoard[index] !== '' || isGameWon()) return;
+
+      gameBoard[index] = currentPlayer;
+      cell.textContent = EMOJIS[currentPlayer];
+
+      if (isGameWon()) {
+        statusDisplay.textContent = `Winner: ${EMOJIS[currentPlayer]}! 🏆`;
+        gameActive = false;
+        return;
+      }
+
+      if (!gameBoard.includes('')) {
+        statusDisplay.textContent = 'Draw! 🤝';
+        gameActive = false;
+        return;
+      }
+
+      // Переход хода
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusDisplay.textContent = `Turn: ${EMOJIS[currentPlayer]}`;
+      
+      // Блокируем поле и показываем новый вопрос
+      cells.forEach(cell => {
+        cell.style.pointerEvents = 'none';
+        cell.style.opacity = '0.7';
+      });
+      showRandomQuestion();
+    }
+
+    // Проверка победы
+    function isGameWon() {
+      return winningConditions.some(condition => {
+        const [a, b, c] = condition;
+        return gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c];
+      });
+    }
+
+    // Перезапуск игры
+    function restart() {
+      currentPlayer = 'X';
+      gameBoard = ['', '', '', '', '', '', '', '', ''];
+      statusDisplay.textContent = 'Turn: 🍓';
+      cells.forEach(cell => {
+        cell.textContent = '';
+        cell.style.pointerEvents = 'none';
+        cell.style.opacity = '0.7';
+      });
+      gameActive = true;
+      showRandomQuestion();
+    }
+
+    // Инициализация
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    
+    // Начальная блокировка поля до ответа на вопрос
+    cells.forEach(cell => {
+      cell.style.pointerEvents = 'none';
+      cell.style.opacity = '0.7';
+    });
+    
+    // Показать первый вопрос при загрузке
+    showRandomQuestion();
+  </script>
+</body>
+</html>
